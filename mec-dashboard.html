@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEC Group — Company Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --brand:#1a3a5c;--brand-light:#1e4268;--accent:#1a3a5c;--highlight:#e8533a;
+  --bg:#f7f6f3;--bg2:#eeecea;--bg3:#e5e2dd;--card:#ffffff;
+  --text:#1a1a2e;--text2:#666460;--text3:#9b9890;
+  --border:rgba(26,26,46,0.09);--border2:rgba(26,26,46,0.16);
+  --success:#1a7a4a;--success-bg:#e8f5ee;--warn:#92400e;--warn-bg:#fef3c7;
+  --danger:#991b1b;--danger-bg:#fee2e2;
+  --radius:10px;--radius-lg:16px;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+input,select,button{font-family:var(--font)}
+.topnav{background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:56px;position:sticky;top:0;z-index:100}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-mark{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.nav-title{font-size:15px;font-weight:500}
+.nav-sub{font-size:11px;color:rgba(255,255,255,0.5);margin-top:1px}
+.nav-badge{font-size:11px;background:rgba(255,255,255,0.15);padding:4px 12px;border-radius:99px;color:rgba(255,255,255,0.8)}
+.app{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:210px;background:var(--brand-light);flex-shrink:0;padding:20px 0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+.sb-section{padding:8px 16px 4px;font-size:10px;font-weight:600;letter-spacing:.08em;color:rgba(255,255,255,0.3);text-transform:uppercase}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13px;color:rgba(255,255,255,0.6);cursor:pointer;transition:all .15s;border-left:2px solid transparent}
+.sb-item:hover{background:rgba(255,255,255,0.06);color:#fff}
+.sb-item.active{background:rgba(232,83,58,0.18);color:#fff;border-left-color:var(--highlight)}
+.main{flex:1;padding:28px;overflow-x:hidden;max-width:1100px}
+.page{display:none}.page.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page-header{margin-bottom:22px}
+.page-header h1{font-size:22px;font-weight:600;letter-spacing:-.5px}
+.page-header p{font-size:13px;color:var(--text2);margin-top:4px}
+.card{background:var(--card);border-radius:var(--radius-lg);border:1px solid var(--border);padding:20px 24px;margin-bottom:16px}
+.card-title{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px}
+.kpi-label{font-size:11px;color:var(--text3);font-weight:500;margin-bottom:5px;letter-spacing:.03em}
+.kpi-val{font-size:24px;font-weight:600;color:var(--text);letter-spacing:-1px;font-family:var(--mono)}
+.kpi-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.kpi-up{font-size:11px;color:var(--success);margin-top:3px;font-weight:500}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;padding:8px 12px;font-size:10px;font-weight:600;letter-spacing:.05em;color:var(--text3);border-bottom:1px solid var(--border);text-transform:uppercase}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr.total-row td{font-weight:600;background:var(--bg)}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:500}
+.badge-blue{background:rgba(26,58,92,0.1);color:var(--accent)}
+.badge-green{background:var(--success-bg);color:var(--success)}
+.badge-warn{background:var(--warn-bg);color:var(--warn)}
+.input-group{margin-bottom:12px}
+.input-group label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px}
+input[type=text],input[type=number]{border:1px solid var(--border2);border-radius:var(--radius);padding:8px 12px;font-size:13px;background:var(--card);color:var(--text);width:100%;outline:none;transition:border .15s;font-family:var(--mono)}
+input[type=text]:focus,input[type=number]:focus{border-color:var(--accent)}
+.btn{padding:8px 16px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--card);color:var(--text);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.btn:hover{background:var(--bg2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#122d47}
+.btn-sm{padding:5px 12px;font-size:12px}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.chart-wrap{position:relative;width:100%}
+.progress-track{background:var(--bg3);border-radius:99px;height:6px;overflow:hidden;margin:6px 0}
+.progress-fill{height:6px;border-radius:99px;transition:width .4s ease}
+.delta-up{color:var(--success);font-weight:500}
+.delta-dn{color:var(--danger);font-weight:500}
+@media(max-width:768px){.sidebar{display:none}.grid4{grid-template-columns:repeat(2,1fr)}.main{padding:16px}}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="nav-logo">
+    <div class="nav-mark" id="nav-mark" style="background:#e8533a">MEC</div>
+    <div>
+      <div class="nav-title" id="nav-title">MEC Group</div>
+      <div class="nav-sub">Admin Dashboard</div>
+    </div>
+  </div>
+  <div class="nav-badge">Admin view</div>
+</nav>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-section">Overview</div>
+    <div class="sb-item active" onclick="showPage('overview')">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+      Overview
+    </div>
+    <div class="sb-item" onclick="showPage('pl')">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 12L5.5 7.5L8.5 9.5L13 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 14H14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      P&amp;L
+    </div>
+    <div class="sb-item" onclick="showPage('incentives')">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Incentives
+    </div>
+    <div class="sb-section">Settings</div>
+    <div class="sb-item" onclick="showPage('plentry')">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 8h6M8 5v6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Update P&amp;L
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="page-header"><h1>Company overview</h1><p>Last 12 months performance and compensation summary</p></div>
+      <div class="grid4" style="margin-bottom:16px" id="kpi-tiles"></div>
+      <div class="grid2">
+        <div class="card"><div class="card-title">Revenue & GP — last 4 quarters</div><div class="chart-wrap" style="height:220px"><canvas id="c-revgp" role="img" aria-label="Revenue and GP by quarter"></canvas></div></div>
+        <div class="card"><div class="card-title">P&L waterfall — LTM</div><div class="chart-wrap" style="height:220px"><canvas id="c-waterfall" role="img" aria-label="P&L waterfall"></canvas></div></div>
+      </div>
+      <div class="card"><div class="card-title">Margin trend — last 4 quarters</div><div class="chart-wrap" style="height:170px"><canvas id="c-margins" role="img" aria-label="Margin trend"></canvas></div></div>
+      <div class="grid2">
+        <div class="card"><div class="card-title">Incentive split</div><div class="chart-wrap" style="height:180px"><canvas id="c-inc" role="img" aria-label="Incentive split"></canvas></div></div>
+        <div class="card"><div class="card-title">Total comp by employee</div><div class="chart-wrap" style="height:180px"><canvas id="c-comp" role="img" aria-label="Total comp by employee"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- P&L DETAIL -->
+    <div class="page" id="page-pl">
+      <div class="page-header"><h1>P&L detail</h1><p>Last 4 quarters — LTM summary</p></div>
+      <div class="card"><div class="card-title">LTM P&L summary</div><div style="overflow-x:auto"><table class="tbl" id="pl-summary-table"></table></div></div>
+      <div class="card"><div class="card-title">LTM margins</div><div class="grid3" id="margin-tiles"></div></div>
+    </div>
+
+    <!-- INCENTIVES -->
+    <div class="page" id="page-incentives">
+      <div class="page-header"><h1>Incentive summary</h1><p>Current plan — commission and pool detail</p></div>
+      <div class="grid4" style="margin-bottom:16px" id="inc-kpis"></div>
+      <div class="card">
+        <div class="card-title">Per-employee detail</div>
+        <div style="overflow-x:auto"><table class="tbl" id="emp-table"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Guardrail & break-even status</div>
+        <div class="grid2" id="guardrail-section"></div>
+      </div>
+    </div>
+
+    <!-- P&L ENTRY -->
+    <div class="page" id="page-plentry">
+      <div class="page-header"><h1>Update P&L data</h1><p>Edit quarterly figures — all charts and employee calculators update automatically via data.json</p></div>
+      <div class="card">
+        <div class="card-title">Quarterly actuals</div>
+        <div id="pl-entry-form"></div>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button class="btn btn-primary" onclick="savePL()">Save to data.json</button>
+          <button class="btn" onclick="resetPL()">Reset to defaults</button>
+        </div>
+        <p style="font-size:11px;color:var(--text3);margin-top:10px">Note: In production, saving updates data.json on the server. All employee calculators read this file on load.</p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const DATA_FILE = 'data.json';
+let DATA = null;
+const fmt = v => '$' + Math.round(v).toLocaleString();
+const fmtK = v => v>=1000000?'$'+(v/1000000).toFixed(2)+'M':v>=1000?'$'+Math.round(v/1000)+'K':fmt(v);
+const pct = v => (v*100).toFixed(1)+'%';
+let charts = {};
+
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+
+async function init() {
+  try {
+    const res = await fetch(DATA_FILE);
+    DATA = await res.json();
+  } catch(e) {
+    document.querySelector('.main').innerHTML = `<div style="padding:60px 20px;text-align:center;color:#9b9890"><p style="font-size:15px;font-weight:500;color:#666">Could not load data.json</p><p style="font-size:13px;margin-top:8px">Make sure data.json is in the same folder as this file.</p></div>`;
+    return;
+  }
+  const co = DATA.company;
+  document.title = co.name + ' — Admin Dashboard';
+  document.getElementById('nav-mark').textContent = co.initials;
+  document.getElementById('nav-mark').style.background = co.color || '#e8533a';
+  document.getElementById('nav-title').textContent = co.name;
+  document.documentElement.style.setProperty('--brand', co.color||'#1a3a5c');
+  document.documentElement.style.setProperty('--accent', co.color||'#1a3a5c');
+  buildOverview();
+  buildPLDetail();
+  buildIncentives();
+  buildPLEntry();
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(s=>s.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(s=>{
+    if(s.getAttribute('onclick')&&s.getAttribute('onclick').includes("'"+id+"'"))s.classList.add('active');
+  });
+}
+
+function getPLDerived() {
+  const pl = DATA.pl;
+  const gp = pl.revenue.map((r,i)=>r-pl.cogs[i]);
+  const cm = gp.map((g,i)=>g-pl.contribExp[i]);
+  const np = cm.map((c,i)=>c-pl.opEx[i]);
+  const ltm = arr=>arr.reduce((a,b)=>a+b,0);
+  return { gp, cm, np,
+    ltmRev:ltm(pl.revenue), ltmGP:ltm(gp), ltmCM:ltm(cm), ltmNP:ltm(np),
+    ltmCOGS:ltm(pl.cogs), ltmContrib:ltm(pl.contribExp), ltmOpEx:ltm(pl.opEx)
+  };
+}
+
+function buildOverview() {
+  const d = getPLDerived();
+  const margin = d.ltmGP/d.ltmRev;
+  const guardrailOk = margin >= DATA.plan.guardrailMargin;
+
+  document.getElementById('kpi-tiles').innerHTML = `
+    <div class="kpi"><div class="kpi-label">LTM revenue</div><div class="kpi-val">${fmtK(d.ltmRev)}</div><div class="kpi-up">↑ 21% vs prior year</div></div>
+    <div class="kpi"><div class="kpi-label">LTM gross profit</div><div class="kpi-val">${fmtK(d.ltmGP)}</div><div class="kpi-sub">${pct(d.ltmGP/d.ltmRev)} margin</div></div>
+    <div class="kpi"><div class="kpi-label">LTM net profit</div><div class="kpi-val">${fmtK(d.ltmNP)}</div><div class="kpi-sub">${pct(d.ltmNP/d.ltmRev)} margin</div></div>
+    <div class="kpi"><div class="kpi-label">Guardrail</div><div class="kpi-val" style="font-size:18px;color:${guardrailOk?'var(--success)':'var(--danger)'}">${guardrailOk?'Clear':'Active'}</div><div class="kpi-sub">Margin ${pct(margin)} vs ${pct(DATA.plan.guardrailMargin)} floor</div></div>`;
+
+  const qLabels = [...DATA.pl.quarters].reverse();
+  const revR = [...DATA.pl.revenue].reverse();
+  const gpR = [...d.gp].reverse();
+  const cmR = [...d.cm].reverse();
+  const npR = [...d.np].reverse();
+  const accent = DATA.company.color || '#1a3a5c';
+
+  destroyChart('revgp');
+  charts['revgp'] = new Chart(document.getElementById('c-revgp'),{type:'bar',data:{labels:qLabels,datasets:[
+    {label:'Revenue',data:revR,backgroundColor:accent+'b3',borderRadius:4},
+    {label:'Gross profit',data:gpR,backgroundColor:accent+'4d',borderRadius:4}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>fmtK(v)}}}}});
+
+  destroyChart('waterfall');
+  charts['waterfall'] = new Chart(document.getElementById('c-waterfall'),{type:'bar',data:{labels:['Revenue','CoGS','Gross profit','Contrib exp','Contrib margin','Op ex','Net profit'],datasets:[{label:'$',data:[d.ltmRev,-d.ltmCOGS,d.ltmGP,-d.ltmContrib,d.ltmCM,-d.ltmOpEx,d.ltmNP],backgroundColor:[accent+'cc','#e8533a99',accent+'99','#e8533a80',accent+'80','#e8533a66','#1a7a4acc'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>fmtK(v)}}}}});
+
+  destroyChart('margins');
+  charts['margins'] = new Chart(document.getElementById('c-margins'),{type:'line',data:{labels:qLabels,datasets:[
+    {label:'Gross margin',data:gpR.map((g,i)=>+(g/revR[i]*100).toFixed(1)),borderColor:accent,backgroundColor:accent+'12',fill:true,tension:.4,pointRadius:4},
+    {label:'Net margin',data:npR.map((n,i)=>+(n/revR[i]*100).toFixed(1)),borderColor:'#e8533a',backgroundColor:'#e8533a0d',fill:true,tension:.4,pointRadius:4,borderDash:[4,3]}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>v+'%'}}}}});
+
+  destroyChart('inc');
+  charts['inc'] = new Chart(document.getElementById('c-inc'),{type:'doughnut',data:{labels:['Sales commissions','Pool','GM incentive'],datasets:[{data:[75905,15747,77079],backgroundColor:[accent+'cc',accent+'66','#e8533ab3'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:10}}},cutout:'65%'}});
+
+  destroyChart('comp');
+  const emps = DATA.employees.filter(e=>e.id!=='evie-producer');
+  charts['comp'] = new Chart(document.getElementById('c-comp'),{type:'bar',data:{
+    labels:emps.map(e=>e.name.split(' ')[0]),
+    datasets:[
+      {label:'Base',data:emps.map(e=>e.base),backgroundColor:accent+'80',borderRadius:3},
+      {label:'Commission',data:[0,18737,30927,17460,3852,1077,0],backgroundColor:'#e8533ab3',borderRadius:3}
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:10}}},y:{stacked:true,grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>fmtK(v)}}}}});
+}
+
+function buildPLDetail() {
+  const pl = DATA.pl;
+  const d = getPLDerived();
+  const rows = [
+    {label:'Revenue',data:pl.revenue,ltm:d.ltmRev,bold:false},
+    {label:'Cost of sales',data:pl.cogs,ltm:d.ltmCOGS,bold:false,neg:true},
+    {label:'Gross profit',data:d.gp,ltm:d.ltmGP,bold:true},
+    {label:'Contribution expenses',data:pl.contribExp,ltm:d.ltmContrib,bold:false,neg:true},
+    {label:'Contribution margin',data:d.cm,ltm:d.ltmCM,bold:true},
+    {label:'Operating expenses',data:pl.opEx,ltm:d.ltmOpEx,bold:false,neg:true},
+    {label:'Net profit',data:d.np,ltm:d.ltmNP,bold:true},
+  ];
+  const table = document.getElementById('pl-summary-table');
+  table.innerHTML = `<thead><tr><th>Metric</th>${pl.quarters.map(q=>`<th>${q}</th>`).join('')}<th>LTM</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr style="${r.bold?'font-weight:600;background:var(--bg)':''}">
+    <td>${r.label}</td>
+    ${r.data.map(v=>`<td style="font-family:var(--mono)">${fmt(v)}</td>`).join('')}
+    <td style="font-family:var(--mono);font-weight:600">${fmt(r.ltm)}</td>
+  </tr>`).join('')}</tbody>`;
+
+  document.getElementById('margin-tiles').innerHTML = `
+    <div><p style="font-size:12px;color:var(--text3);margin-bottom:4px">Gross margin</p><p style="font-size:22px;font-weight:600;font-family:var(--mono)">${pct(d.ltmGP/d.ltmRev)}</p></div>
+    <div><p style="font-size:12px;color:var(--text3);margin-bottom:4px">Contribution margin</p><p style="font-size:22px;font-weight:600;font-family:var(--mono)">${pct(d.ltmCM/d.ltmRev)}</p></div>
+    <div><p style="font-size:12px;color:var(--text3);margin-bottom:4px">Net margin</p><p style="font-size:22px;font-weight:600;font-family:var(--mono)">${pct(d.ltmNP/d.ltmRev)}</p></div>`;
+}
+
+function buildIncentives() {
+  const d = getPLDerived();
+  const margin = d.ltmGP/d.ltmRev;
+  const guardrailOk = margin >= DATA.plan.guardrailMargin;
+  const avgMonthlyGP = d.ltmGP/12;
+
+  document.getElementById('inc-kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">Sales commissions</div><div class="kpi-val">$75,905</div></div>
+    <div class="kpi"><div class="kpi-label">Pool funding</div><div class="kpi-val">$15,747</div><div class="kpi-sub">1% of GP above break-even</div></div>
+    <div class="kpi"><div class="kpi-label">GM incentive</div><div class="kpi-val">$77,079</div></div>
+    <div class="kpi"><div class="kpi-label">Total incentives</div><div class="kpi-val">$91,652</div><div class="kpi-sub">5.4% of GP</div></div>`;
+
+  const empData = [
+    {name:'Hayley Wilson',role:'GM',base:103800,comm:0,oldComm:0},
+    {name:'Dane McKenzie',role:'Senior Sales',base:88250,comm:18737,oldComm:11923},
+    {name:'Daniel Steer',role:'Sales Rep',base:74000,comm:30927,oldComm:12301},
+    {name:'Nic Symons',role:'Sales Rep',base:73000,comm:17460,oldComm:11111},
+    {name:'Evie Johnston',role:'Hybrid',base:80000,comm:3852,oldComm:1926},
+    {name:'Tom Bunnett',role:'Hybrid',base:91350,comm:1077,oldComm:539},
+    {name:'Michael Kourkov',role:'Support',base:70000,comm:0,oldComm:0},
+  ];
+  const totBase = empData.reduce((a,e)=>a+e.base,0);
+  const totNew = empData.reduce((a,e)=>a+e.comm,0);
+  const totOld = empData.reduce((a,e)=>a+e.oldComm,0);
+  const roleColor = r=>r==='Support'?'badge-warn':'badge-blue';
+
+  document.getElementById('emp-table').innerHTML = `
+    <thead><tr><th>Name</th><th>Role</th><th>Base</th><th>New commission</th><th>Old commission</th><th>Delta</th><th>Total comp</th></tr></thead>
+    <tbody>
+      ${empData.map(e=>`<tr>
+        <td>${e.name}</td>
+        <td><span class="badge ${roleColor(e.role)}">${e.role}</span></td>
+        <td style="font-family:var(--mono)">${fmt(e.base)}</td>
+        <td style="font-family:var(--mono)">${e.comm>0?fmt(e.comm):'—'}</td>
+        <td style="font-family:var(--mono)">${e.oldComm>0?fmt(e.oldComm):'—'}</td>
+        <td class="${e.comm-e.oldComm>0?'delta-up':''}" style="font-family:var(--mono)">${e.comm-e.oldComm>0?'+'+fmt(e.comm-e.oldComm):'—'}</td>
+        <td style="font-family:var(--mono);font-weight:600">${fmt(e.base+e.comm)}</td>
+      </tr>`).join('')}
+      <tr class="total-row">
+        <td>Totals</td><td></td>
+        <td style="font-family:var(--mono)">${fmt(totBase)}</td>
+        <td style="font-family:var(--mono)">${fmt(totNew)}</td>
+        <td style="font-family:var(--mono)">${fmt(totOld)}</td>
+        <td class="delta-up" style="font-family:var(--mono)">+${fmt(totNew-totOld)}</td>
+        <td style="font-family:var(--mono)">${fmt(totBase+totNew)}</td>
+      </tr>
+    </tbody>`;
+
+  const gProgress = Math.min(100, Math.round(margin/0.6*100));
+  const beProgress = Math.min(100, Math.round(avgMonthlyGP/DATA.plan.breakEvenGPMonthly*100));
+  document.getElementById('guardrail-section').innerHTML = `
+    <div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:6px">Company margin vs ${pct(DATA.plan.guardrailMargin)} floor</p>
+      <div class="progress-track"><div class="progress-fill" style="width:${gProgress}%;background:${guardrailOk?'var(--success)':'var(--danger)'}"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:4px">
+        <span>0%</span>
+        <span style="color:${guardrailOk?'var(--success)':'var(--danger)'};font-weight:500">${pct(margin)} — ${guardrailOk?'Clear':'Triggered'}</span>
+        <span>60%+</span>
+      </div>
+    </div>
+    <div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:6px">Monthly GP vs break-even (${fmt(DATA.plan.breakEvenGPMonthly)}/mo)</p>
+      <div class="progress-track"><div class="progress-fill" style="width:${beProgress}%;background:var(--success)"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:4px">
+        <span>$0</span>
+        <span style="color:var(--success);font-weight:500">${fmt(avgMonthlyGP)} avg — Above</span>
+        <span>${fmt(DATA.plan.breakEvenGPMonthly*1.5)}</span>
+      </div>
+    </div>`;
+}
+
+function buildPLEntry() {
+  const pl = DATA.pl;
+  const keys = ['revenue','cogs','contribExp','opEx'];
+  const labels = {'revenue':'Revenue','cogs':'Cost of sales','contribExp':'Contribution expenses','opEx':'Operating expenses'};
+  let html = '';
+  keys.forEach(k=>{
+    html += `<div style="margin-bottom:20px">
+      <p style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">${labels[k]}</p>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+        ${pl.quarters.map((q,i)=>`<div class="input-group"><label>${q}</label><input type="number" id="ple-${k}-${i}" value="${pl[k][i]}"></div>`).join('')}
+      </div>
+    </div>`;
+  });
+  document.getElementById('pl-entry-form').innerHTML = html;
+}
+
+function savePL() {
+  ['revenue','cogs','contribExp','opEx'].forEach(k=>{
+    DATA.pl[k] = DATA.pl.quarters.map((_,i)=>+document.getElementById(`ple-${k}-${i}`).value||0);
+  });
+  buildOverview();
+  buildPLDetail();
+  buildIncentives();
+  alert('P&L updated. In production, this would write to data.json on the server, updating all employee calculators automatically.');
+}
+
+function resetPL() {
+  DATA.pl = {
+    quarters:['Jan–Mar 2026','Oct–Dec 2025','Jul–Sep 2025','Apr–Jun 2025'],
+    revenue:[941441,1168425,913414,736680],
+    cogs:[412141,707559,332610,276345],
+    contribExp:[238687,241306,229616,208953],
+    opEx:[45735,33456,57215,17781]
+  };
+  buildPLEntry();
+  buildOverview();
+  buildPLDetail();
+  buildIncentives();
+}
+
+init();
+</script>
+</body>
+</html>

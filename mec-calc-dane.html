@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEC Group — Compensation Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#1a3a5c;
+  --brand-light:#22496e;
+  --accent:#1a3a5c;
+  --highlight:#e8533a;
+  --bg:#f7f6f3;
+  --bg2:#eeecea;
+  --bg3:#e5e2dd;
+  --card:#ffffff;
+  --text:#1a1a2e;
+  --text2:#666460;
+  --text3:#9b9890;
+  --border:rgba(26,26,46,0.09);
+  --border2:rgba(26,26,46,0.16);
+  --success:#1a7a4a;
+  --success-bg:#e8f5ee;
+  --warn:#92400e;
+  --warn-bg:#fef3c7;
+  --danger:#991b1b;
+  --danger-bg:#fee2e2;
+  --info-bg:#eff6ff;
+  --info:#1d4ed8;
+  --radius:10px;
+  --radius-lg:16px;
+  --font:'DM Sans',sans-serif;
+  --mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+input,select,button{font-family:var(--font)}
+
+/* NAV */
+.topnav{background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:56px}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-mark{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;letter-spacing:-.3px}
+.nav-title{font-size:15px;font-weight:500}
+.nav-sub{font-size:11px;color:rgba(255,255,255,0.5);margin-top:1px}
+.nav-right{font-size:12px;color:rgba(255,255,255,0.5)}
+
+/* LAYOUT */
+.container{max-width:960px;margin:0 auto;padding:28px 20px}
+
+/* HERO */
+.hero{background:var(--brand);border-radius:var(--radius-lg);padding:24px 28px;margin-bottom:24px;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.hero-left h1{font-size:20px;font-weight:600;letter-spacing:-.3px}
+.hero-left p{font-size:13px;color:rgba(255,255,255,0.6);margin-top:4px}
+.hero-right{text-align:right}
+.hero-badge{display:inline-block;background:rgba(255,255,255,0.15);border-radius:99px;padding:4px 14px;font-size:12px;font-weight:500}
+.placeholder-banner{background:var(--warn-bg);border:1px solid rgba(146,64,14,0.2);border-radius:var(--radius);padding:10px 16px;margin-bottom:20px;font-size:13px;color:var(--warn);display:flex;align-items:center;gap:8px}
+
+/* CARDS */
+.card{background:var(--card);border-radius:var(--radius-lg);border:1px solid var(--border);padding:20px 24px;margin-bottom:16px}
+.card-title{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+
+/* KPI TILES */
+.kpi{background:var(--bg);border-radius:var(--radius-lg);padding:16px 18px;border:1px solid var(--border)}
+.kpi-label{font-size:11px;color:var(--text3);font-weight:500;margin-bottom:5px;letter-spacing:.03em}
+.kpi-val{font-size:24px;font-weight:600;color:var(--text);letter-spacing:-1px;font-family:var(--mono)}
+.kpi-sub{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* FORM */
+.form-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.form-row label{font-size:12px;font-weight:500;color:var(--text2);min-width:160px;flex-shrink:0}
+.form-row input[type=range]{flex:1;accent-color:var(--accent)}
+.fval{font-size:13px;font-weight:600;color:var(--text);min-width:96px;text-align:right;font-family:var(--mono)}
+input[type=number]{border:1px solid var(--border2);border-radius:var(--radius);padding:8px 12px;font-size:13px;background:var(--card);color:var(--text);width:100%;outline:none;transition:border .15s;font-family:var(--mono)}
+input[type=number]:focus{border-color:var(--accent)}
+
+/* TABLES */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;padding:8px 10px;font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--text3);border-bottom:1px solid var(--border);text-transform:uppercase}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr.active-band td{background:rgba(26,58,92,0.07);font-weight:500}
+.tbl tr.active-band td:first-child{border-left:3px solid var(--accent)}
+.tbl tr.zero-band td{color:var(--text3)}
+
+/* ALERTS */
+.alert{border-radius:var(--radius);padding:10px 14px;font-size:12px;font-weight:500;margin-top:10px}
+.alert-success{background:var(--success-bg);color:var(--success)}
+.alert-warn{background:var(--warn-bg);color:var(--warn)}
+.alert-info{background:var(--info-bg);color:var(--info)}
+
+/* PROGRESS */
+.progress-track{background:var(--bg3);border-radius:99px;height:6px;overflow:hidden;margin:6px 0}
+.progress-fill{height:6px;border-radius:99px;background:var(--accent);transition:width .4s ease}
+
+/* SUPER SECTION */
+.super-card{background:var(--card);border-radius:var(--radius-lg);border:1px solid var(--border);border-left:4px solid var(--accent);padding:20px 24px;margin-bottom:16px}
+.super-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.super-row:last-child{border-bottom:none;font-weight:600;font-size:15px;padding-top:10px}
+.super-row .label{color:var(--text2)}
+.super-row .val{font-family:var(--mono);font-weight:500}
+
+/* RATE CALLOUT */
+.rate-callout{background:rgba(26,58,92,0.05);border-left:3px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;padding:12px 14px;margin-top:12px}
+.rate-callout-title{font-size:10px;font-weight:600;color:var(--accent);letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px}
+.rate-chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rate-pill{background:var(--card);border:1px solid var(--border2);border-radius:6px;padding:4px 10px;font-family:var(--mono);font-size:12px;font-weight:500}
+.rate-pill.result{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rate-op{color:var(--text3);font-size:13px}
+.rate-note{font-size:11px;color:var(--text2);margin-top:8px}
+
+/* MONTHLY */
+.monthly-tracker{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tracker-input{display:flex;flex-direction:column;gap:5px}
+.tracker-input label{font-size:12px;font-weight:500;color:var(--text2)}
+.tracker-result{font-size:12px;color:var(--accent);font-weight:500;margin-top:8px}
+
+/* POOL */
+.pool-card{background:var(--card);border-radius:var(--radius-lg);border:1.5px dashed var(--border2);padding:18px 22px;margin-bottom:16px;display:flex;align-items:flex-start;gap:14px}
+.pool-icon{width:36px;height:36px;border-radius:9px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;color:var(--text3)}
+.pool-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.pool-desc{font-size:12px;color:var(--text3);line-height:1.5}
+
+/* GUARDRAIL BANNER */
+.guardrail-banner{border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500}
+.guardrail-banner.ok{background:var(--success-bg);color:var(--success)}
+.guardrail-banner.warn{background:var(--danger-bg);color:var(--danger)}
+.guardrail-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.guardrail-dot.ok{background:var(--success)}
+.guardrail-dot.warn{background:var(--danger)}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* LOADING */
+.loading{text-align:center;padding:60px 20px;color:var(--text3)}
+.loading-title{font-size:15px;font-weight:500;color:var(--text2);margin-bottom:6px}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fade-in{animation:fadeIn .25s ease both}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="nav-logo">
+    <div class="nav-mark" id="nav-mark" style="background:#e8533a">MEC</div>
+    <div>
+      <div class="nav-title" id="nav-title">MEC Group</div>
+      <div class="nav-sub" id="nav-sub">Compensation Portal</div>
+    </div>
+  </div>
+  <div class="nav-right" id="nav-right">April 2026</div>
+</nav>
+
+<div class="container">
+  <div id="app"><div class="loading"><div class="loading-title">Loading your calculator...</div></div></div>
+</div>
+
+<script>
+const EMPLOYEE_ID = 'dane';
+const DATA_FILE = 'data.json';
+
+const fmt = v => '$' + Math.round(v).toLocaleString();
+const fmtK = v => v >= 1000000 ? '$'+(v/1000000).toFixed(2)+'M' : v >= 1000 ? '$'+Math.round(v/1000)+'K' : fmt(v);
+const pct = v => (v*100).toFixed(1)+'%';
+
+let DATA = null;
+let EMP = null;
+let PLAN = null;
+
+async function init() {
+  try {
+    const res = await fetch(DATA_FILE);
+    DATA = await res.json();
+  } catch(e) {
+    document.getElementById('app').innerHTML = `<div class="loading"><div class="loading-title">Could not load data.json</div><p style="font-size:13px;color:var(--text3);margin-top:8px">Make sure data.json is in the same folder as this file.</p></div>`;
+    return;
+  }
+
+  EMP = DATA.employees.find(e => e.id === EMPLOYEE_ID);
+  PLAN = DATA.plan;
+
+  if(!EMP) {
+    document.getElementById('app').innerHTML = `<div class="loading"><div class="loading-title">Employee not found</div></div>`;
+    return;
+  }
+
+  // Apply branding
+  const co = DATA.company;
+  document.title = co.name + ' — Compensation Calculator';
+  document.getElementById('nav-mark').textContent = co.initials;
+  document.getElementById('nav-mark').style.background = co.color || '#e8533a';
+  document.getElementById('nav-title').textContent = co.name;
+  document.getElementById('nav-sub').textContent = co.tagline || 'Compensation Portal';
+  document.getElementById('nav-right').textContent = co.effectiveDate || '';
+  document.documentElement.style.setProperty('--brand', co.color || '#1a3a5c');
+  document.documentElement.style.setProperty('--accent', co.color || '#1a3a5c');
+
+  // Derive company monthly figures from P&L
+  const pl = DATA.pl;
+  const ltmGP = pl.revenue.reduce((a,b)=>a+b,0) - pl.cogs.reduce((a,b)=>a+b,0);
+  const ltmRevenue = pl.revenue.reduce((a,b)=>a+b,0);
+  const ltmNP = ltmGP - pl.contribExp.reduce((a,b)=>a+b,0) - pl.opEx.reduce((a,b)=>a+b,0);
+  const avgMonthlyGP = ltmGP / 12;
+  const currentMargin = ltmGP / ltmRevenue;
+  const guardrailOk = currentMargin >= PLAN.guardrailMargin;
+
+  buildApp(avgMonthlyGP, currentMargin, guardrailOk, ltmGP, ltmNP);
+}
+
+function getMarginMult(margin) {
+  for(const m of PLAN.marginMultipliers) {
+    if(margin >= m.minMargin) return m.multiplier;
+  }
+  return 0;
+}
+
+function calcIncremental(val, bands) {
+  let total = 0;
+  const breakdown = [];
+  for(let i = 0; i < bands.length; i++) {
+    const from = bands[i].min;
+    const to = i + 1 < bands.length ? bands[i+1].min : Infinity;
+    const gpInBand = val <= from ? 0 : Math.min(val, to === Infinity ? val : to) - from;
+    const comm = gpInBand * bands[i].rate;
+    total += comm;
+    breakdown.push({ band:i+1, from, to, gpInBand: Math.max(0, gpInBand), rate:bands[i].rate, comm, cumm:total });
+  }
+  return { total, breakdown };
+}
+
+function bandTableHTML(breakdown, mult, kpi, guardrailOk) {
+  return breakdown.map(b => {
+    const toLabel = b.to === Infinity ? '$'+b.from.toLocaleString()+'+' : '$'+b.to.toLocaleString();
+    const active = b.gpInBand > 0 && guardrailOk;
+    const zero = b.rate === 0;
+    return `<tr class="${active?'active-band':zero?'zero-band':''}">
+      <td>${b.band}</td>
+      <td style="font-size:11px;font-family:var(--mono)">$${b.from.toLocaleString()} – ${toLabel}</td>
+      <td>${(b.rate*100).toFixed(1)}%</td>
+      <td style="font-family:var(--mono)">${active ? fmt(b.comm * mult * kpi) : '—'}</td>
+      <td style="font-family:var(--mono)">${active ? fmt(b.cumm * mult * kpi) : '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function rateCalloutHTML(baseRate, mult, margin, kpi) {
+  const eff = baseRate * mult * kpi;
+  const multLabel = PLAN.marginMultipliers.find(m => margin >= m.minMargin);
+  return `<div class="rate-callout">
+    <div class="rate-callout-title">How your rate is calculated</div>
+    <div class="rate-chain">
+      <span class="rate-pill">${(baseRate*100).toFixed(1)}% base</span>
+      <span class="rate-op">×</span>
+      <span class="rate-pill">${mult.toFixed(2)}× margin</span>
+      ${kpi < 1 ? `<span class="rate-op">×</span><span class="rate-pill">${kpi.toFixed(1)} KPI</span>` : ''}
+      <span class="rate-op">=</span>
+      <span class="rate-pill result">${(eff*100).toFixed(2)}% effective</span>
+    </div>
+    <div class="rate-note">Margin multiplier: ${mult.toFixed(2)}× at ${Math.round(margin*100)}% margin (${multLabel ? '≥'+Math.round(multLabel.minMargin*100)+'%' : 'guardrail active'})</div>
+  </div>`;
+}
+
+function superSectionHTML(totalComp, idPfx) {
+  const s = totalComp * PLAN.superRate;
+  return `<div class="super-card">
+    <div class="card-title">Total package (incl. superannuation)</div>
+    <div class="super-row"><span class="label">Total comp (base + commission)</span><span class="val" id="${idPfx}-tc">${fmt(totalComp)}</span></div>
+    <div class="super-row"><span class="label" style="color:var(--success)">+ Superannuation (${Math.round(PLAN.superRate*100)}%)</span><span class="val" style="color:var(--success)" id="${idPfx}-sup">${fmt(s)}</span></div>
+    <div class="super-row"><span class="label">Total package</span><span class="val" id="${idPfx}-pkg">${fmt(totalComp+s)}</span></div>
+  </div>`;
+}
+
+function updateSuper(idPfx, totalComp) {
+  const s = totalComp * PLAN.superRate;
+  document.getElementById(idPfx+'-tc').textContent = fmt(totalComp);
+  document.getElementById(idPfx+'-sup').textContent = fmt(s);
+  document.getElementById(idPfx+'-pkg').textContent = fmt(totalComp+s);
+}
+
+function monthlyHTML(base, comm, idPfx) {
+  return `<div class="card">
+    <div class="card-title">Monthly view</div>
+    <div class="grid3" style="margin-bottom:16px">
+      <div class="kpi"><div class="kpi-label">Monthly base</div><div class="kpi-val" id="${idPfx}-mo-base">${fmt(base/12)}</div></div>
+      <div class="kpi"><div class="kpi-label">Monthly commission</div><div class="kpi-val" id="${idPfx}-mo-comm">${fmt(comm/12)}</div></div>
+      <div class="kpi"><div class="kpi-label">Monthly total</div><div class="kpi-val" id="${idPfx}-mo-tot">${fmt((base+comm)/12)}</div></div>
+    </div>
+    <div class="divider"></div>
+    <p style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:12px">Track your current period</p>
+    <div class="monthly-tracker">
+      <div class="tracker-input"><label>Current month GP ($)</label><input type="number" id="${idPfx}-mo-gp" placeholder="Enter current month GP" oninput="updateTrack('${idPfx}')"></div>
+      <div class="tracker-input"><label>Year-to-date GP ($)</label><input type="number" id="${idPfx}-mo-ytd" placeholder="Enter YTD GP" oninput="updateTrack('${idPfx}')"></div>
+    </div>
+    <div id="${idPfx}-track-result" class="tracker-result"></div>
+  </div>`;
+}
+
+function updateMonthly(idPfx, base, comm) {
+  document.getElementById(idPfx+'-mo-base').textContent = fmt(base/12);
+  document.getElementById(idPfx+'-mo-comm').textContent = fmt(comm/12);
+  document.getElementById(idPfx+'-mo-tot').textContent = fmt((base+comm)/12);
+}
+
+function updateTrack(idPfx) {
+  const moGP = +document.getElementById(idPfx+'-mo-gp').value || 0;
+  const ytd = +document.getElementById(idPfx+'-mo-ytd').value || 0;
+  const el = document.getElementById(idPfx+'-track-result');
+  if(moGP || ytd) {
+    el.innerHTML = (moGP ? `This month: <strong>${fmt(moGP)} GP</strong>` : '') + (moGP && ytd ? ' &nbsp;·&nbsp; ' : '') + (ytd ? `YTD: <strong>${fmt(ytd)} GP</strong>` : '');
+  } else { el.innerHTML = ''; }
+}
+
+function poolHTML() {
+  return `<div class="pool-card">
+    <div class="pool-icon">◎</div>
+    <div>
+      <div class="pool-title">Pooled commission</div>
+      <div class="pool-desc">Coming soon — pool allocation will appear here once the KPI structure is finalised and pool eligibility is confirmed.</div>
+    </div>
+  </div>`;
+}
+
+function guardrailBannerHTML(ok, margin) {
+  return `<div class="guardrail-banner ${ok?'ok':'warn'}">
+    <div class="guardrail-dot ${ok?'ok':'warn'}"></div>
+    ${ok
+      ? `Company guardrail clear — current margin ${(margin*100).toFixed(1)}% is above the ${Math.round(PLAN.guardrailMargin*100)}% floor. Commission active.`
+      : `Company guardrail triggered — margin ${(margin*100).toFixed(1)}% is below the ${Math.round(PLAN.guardrailMargin*100)}% floor. Commission paused until margin recovers.`
+    }
+  </div>`;
+}
+
+// ═══════════════════ BUILD APP ═══════════════════
+function buildApp(avgMonthlyGP, currentMargin, guardrailOk, ltmGP, ltmNP) {
+  const app = document.getElementById('app');
+  const e = EMP;
+
+  const placeholderBanner = e.placeholder
+    ? `<div class="placeholder-banner">⚠ This calculator is a placeholder for a future hire. Numbers will be confirmed once the role is filled.</div>`
+    : '';
+
+  app.innerHTML = `
+    ${placeholderBanner}
+    <div class="hero fade-in">
+      <div class="hero-left">
+        <h1>${e.name}</h1>
+        <p>${e.role} &nbsp;·&nbsp; Effective ${DATA.company.effectiveDate || 'April 2026'}</p>
+      </div>
+      <div class="hero-right"><span class="hero-badge">${e.role}</span></div>
+    </div>
+    ${guardrailBannerHTML(guardrailOk, currentMargin)}
+    <div id="calc-body"></div>
+  `;
+
+  if(e.type === 'base_only') buildBaseOnly();
+  else if(e.type === 'gm') buildGM(ltmGP, ltmNP, guardrailOk, currentMargin);
+  else if(e.type === 'gp_bands') buildGPBands(guardrailOk, currentMargin);
+  else if(e.type === 'hybrid_gp') buildHybridGP(guardrailOk, currentMargin);
+  else if(e.type === 'hybrid_rev') buildHybridRev(guardrailOk, currentMargin);
+}
+
+// ─── BASE ONLY ───
+function buildBaseOnly() {
+  const e = EMP;
+  const pkg = e.base * (1 + PLAN.superRate);
+  document.getElementById('calc-body').innerHTML = `
+    <div class="grid4 fade-in" style="margin-bottom:16px">
+      <div class="kpi"><div class="kpi-label">Base salary</div><div class="kpi-val">${fmt(e.base)}</div></div>
+      <div class="kpi"><div class="kpi-label">Commission</div><div class="kpi-val">—</div><div class="kpi-sub">Not applicable</div></div>
+      <div class="kpi"><div class="kpi-label">Total comp</div><div class="kpi-val">${fmt(e.base)}</div></div>
+      <div class="kpi"><div class="kpi-label">Total package</div><div class="kpi-val">${fmt(pkg)}</div><div class="kpi-sub">incl. ${Math.round(PLAN.superRate*100)}% super</div></div>
+    </div>
+    ${superSectionHTML(e.base, 'bo')}
+    <div class="card fade-in">
+      <div class="card-title">About your plan</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7">Your compensation is base salary only. A KPI incentive structure will be introduced once performance metrics are defined for your role.</p>
+    </div>
+    ${poolHTML()}`;
+}
+
+// ─── GP BANDS ───
+function buildGPBands(guardrailOk, currentMargin) {
+  const e = EMP;
+  document.getElementById('calc-body').innerHTML = `
+    <div class="grid4 fade-in" style="margin-bottom:16px">
+      <div class="kpi"><div class="kpi-label">Base salary</div><div class="kpi-val">${fmt(e.base)}</div></div>
+      <div class="kpi"><div class="kpi-label">Commission</div><div class="kpi-val" id="gp-comm">$0</div></div>
+      <div class="kpi"><div class="kpi-label">Total comp</div><div class="kpi-val" id="gp-tc">${fmt(e.base)}</div></div>
+      <div class="kpi"><div class="kpi-label">Total package</div><div class="kpi-val" id="gp-pkg">${fmt(e.base*(1+PLAN.superRate))}</div><div class="kpi-sub">incl. super</div></div>
+    </div>
+    <div class="grid2 fade-in">
+      <div>
+        <div class="card">
+          <div class="card-title">Scenario inputs</div>
+          <div class="form-row"><label>Annual GP ($)</label><input type="range" min="0" max="700000" step="5000" value="300000" id="gp-sl-gp" oninput="calcGP()"><span class="fval" id="gp-v-gp">$300,000</span></div>
+          <div class="form-row"><label>Margin %</label><input type="range" min="0" max="80" step="1" value="${Math.round(currentMargin*100)}" id="gp-sl-margin" oninput="calcGP()"><span class="fval" id="gp-v-margin">${Math.round(currentMargin*100)}%</span></div>
+          <div class="form-row"><label>KPI score</label><input type="range" min="0" max="1" step="0.1" value="1" id="gp-sl-kpi" oninput="calcGP()"><span class="fval" id="gp-v-kpi">1.0</span></div>
+          <div id="gp-rate-callout"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Progress to next tier</div>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:5px" id="gp-next-lbl">—</p>
+          <div class="progress-track"><div class="progress-fill" id="gp-prog" style="width:0%"></div></div>
+          <p style="font-size:11px;color:var(--text3);margin-top:4px" id="gp-next-sub"></p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Commission bands — incremental</div>
+        <table class="tbl">
+          <thead><tr><th>Band</th><th>GP range</th><th>Rate</th><th>Band earn</th><th>Cumulative</th></tr></thead>
+          <tbody id="gp-bands"></tbody>
+        </table>
+        <p style="font-size:11px;color:var(--text3);margin-top:10px">Each rate applies only to GP earned within that bracket</p>
+      </div>
+    </div>
+    <div id="gp-super-wrap">${superSectionHTML(e.base, 'gps')}</div>
+    ${monthlyHTML(e.base, 0, 'gpm')}
+    ${poolHTML()}`;
+  calcGP();
+}
+
+function calcGP() {
+  const e = EMP;
+  const gp = +document.getElementById('gp-sl-gp').value;
+  const margin = +document.getElementById('gp-sl-margin').value/100;
+  const kpi = +document.getElementById('gp-sl-kpi').value;
+  document.getElementById('gp-v-gp').textContent = fmt(gp);
+  document.getElementById('gp-v-margin').textContent = Math.round(margin*100)+'%';
+  document.getElementById('gp-v-kpi').textContent = kpi.toFixed(1);
+
+  const mult = getMarginMult(margin);
+  const guardrailOk = margin >= PLAN.guardrailMargin;
+  const {total: rawComm, breakdown} = calcIncremental(gp, e.bands);
+  const comm = guardrailOk ? rawComm * mult * kpi : 0;
+  const totalComp = e.base + comm;
+
+  document.getElementById('gp-comm').textContent = fmt(comm);
+  document.getElementById('gp-tc').textContent = fmt(totalComp);
+  document.getElementById('gp-pkg').textContent = fmt(totalComp*(1+PLAN.superRate));
+  updateSuper('gps', totalComp);
+  updateMonthly('gpm', e.base, comm);
+
+  // Active band for callout
+  let activeBand = 0;
+  breakdown.forEach((b,i) => { if(b.gpInBand > 0) activeBand = i; });
+
+  document.getElementById('gp-rate-callout').innerHTML = guardrailOk && e.bands[activeBand].rate > 0
+    ? rateCalloutHTML(e.bands[activeBand].rate, mult, margin, kpi)
+    : guardrailOk ? `<div class="alert alert-success" style="margin-top:10px">Guardrail clear — margin at ${Math.round(margin*100)}%</div>`
+    : `<div class="alert alert-warn" style="margin-top:10px">Guardrail triggered — margin below ${Math.round(PLAN.guardrailMargin*100)}%. Commission paused.</div>`;
+
+  document.getElementById('gp-bands').innerHTML = bandTableHTML(breakdown, mult, kpi, guardrailOk);
+
+  // Progress bar
+  const nextIdx = breakdown.findIndex((b,i) => i > activeBand && b.rate > e.bands[activeBand].rate);
+  if(nextIdx < 0 || activeBand === e.bands.length-1) {
+    document.getElementById('gp-next-lbl').textContent = 'Top tier reached!';
+    document.getElementById('gp-prog').style.width = '100%';
+    document.getElementById('gp-next-sub').textContent = 'Earning at max rate: '+(e.bands[e.bands.length-1].rate*100).toFixed(1)+'%';
+  } else {
+    const from = e.bands[activeBand].min, to = e.bands[activeBand+1].min;
+    const prog = from === to ? 100 : Math.min(100, Math.round((gp-from)/(to-from)*100));
+    document.getElementById('gp-next-lbl').textContent = 'Band '+(activeBand+2)+' — needs $'+to.toLocaleString();
+    document.getElementById('gp-prog').style.width = prog+'%';
+    document.getElementById('gp-next-sub').textContent = '$'+(Math.max(0,to-gp)).toLocaleString()+' more GP to unlock '+(e.bands[activeBand+1].rate*100).toFixed(1)+'% rate';
+  }
+}
+
+// ─── HYBRID GP ───
+function buildHybridGP(guardrailOk, currentMargin) {
+  const e = EMP;
+  document.getElementById('calc-body').innerHTML = `
+    <div class="grid4 fade-in" style="margin-bottom:16px">
+      <div class="kpi"><div class="kpi-label">Base salary</div><div class="kpi-val">${fmt(e.base)}</div></div>
+      <div class="kpi"><div class="kpi-label">Commission</div><div class="kpi-val" id="hgp-comm">$0</div></div>
+      <div class="kpi"><div class="kpi-label">Total comp</div><div class="kpi-val" id="hgp-tc">${fmt(e.base)}</div></div>
+      <div class="kpi"><div class="kpi-label">Total package</div><div class="kpi-val" id="hgp-pkg">${fmt(e.base*(1+PLAN.superRate))}</div><div class="kpi-sub">incl. super</div></div>
+    </div>
+    <div class="grid2 fade-in">
+      <div>
+        <div class="card">
+          <div class="card-title">Scenario inputs</div>
+          <div class="form-row"><label>Annual GP ($)</label><input type="range" min="0" max="300000" step="2500" value="150000" id="hgp-sl-gp" oninput="calcHGP()"><span class="fval" id="hgp-v-gp">$150,000</span></div>
+          <div class="form-row"><label>Margin %</label><input type="range" min="0" max="80" step="1" value="${Math.round(currentMargin*100)}" id="hgp-sl-margin" oninput="calcHGP()"><span class="fval" id="hgp-v-margin">${Math.round(currentMargin*100)}%</span></div>
+          <div id="hgp-rate-callout"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Commission breakdown</div>
+          <div class="super-row"><span class="label">GP commission (incremental)</span><span class="val" id="hgp-gp-comm">$0</span></div>
+          <div class="super-row"><span class="label">Production share (${(e.productionPct*100).toFixed(0)}% of GP)</span><span class="val" id="hgp-prod-comm">$0</span></div>
+          <div class="super-row"><span class="label" style="font-weight:600">Total commission</span><span class="val" id="hgp-tot-comm">$0</span></div>
+          <p style="font-size:11px;color:var(--text3);margin-top:12px">Paid quarterly: ${Math.round(PLAN.quarterlyPayoutPct*100)}% each quarter · ${Math.round((1-PLAN.quarterlyPayoutPct)*100)}% held to year-end</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">GP bands — incremental</div>
+        <table class="tbl">
+          <thead><tr><th>Band</th><th>GP range</th><th>Rate</th><th>Band earn</th><th>Cumulative</th></tr></thead>
+          <tbody id="hgp-bands"></tbody>
+        </table>
+        <p style="font-size:11px;color:var(--text3);margin-top:10px">Each rate applies only to GP earned within that bracket</p>
+      </div>
+    </div>
+    <div id="hgp-super-wrap">${superSectionHTML(e.base, 'hgps')}</div>
+    ${monthlyHTML(e.base, 0, 'hgpm')}
+    ${poolHTML()}`;
+  calcHGP();
+}
+
+function calcHGP() {
+  const e = EMP;
+  const gp = +document.getElementById('hgp-sl-gp').value;
+  const margin = +document.getElementById('hgp-sl-margin').value/100;
+  document.getElementById('hgp-v-gp').textContent = fmt(gp);
+  document.getElementById('hgp-v-margin').textContent = Math.round(margin*100)+'%';
+
+  const mult = getMarginMult(margin);
+  const guardrailOk = margin >= PLAN.guardrailMargin;
+  const {total: rawGPComm, breakdown} = calcIncremental(gp, e.bands);
+  const gpComm = guardrailOk ? rawGPComm * mult : 0;
+  const prodComm = guardrailOk ? gp * e.productionPct : 0;
+  const totalComm = gpComm + prodComm;
+  const totalComp = e.base + totalComm;
+
+  document.getElementById('hgp-gp-comm').textContent = fmt(gpComm);
+  document.getElementById('hgp-prod-comm').textContent = fmt(prodComm);
+  document.getElementById('hgp-tot-comm').textContent = fmt(totalComm);
+  document.getElementById('hgp-comm').textContent = fmt(totalComm);
+  document.getElementById('hgp-tc').textContent = fmt(totalComp);
+  document.getElementById('hgp-pkg').textContent = fmt(totalComp*(1+PLAN.superRate));
+  updateSuper('hgps', totalComp);
+  updateMonthly('hgpm', e.base, totalComm);
+
+  let activeBand = 0;
+  breakdown.forEach((b,i) => { if(b.gpInBand > 0) activeBand = i; });
+
+  document.getElementById('hgp-rate-callout').innerHTML = guardrailOk && e.bands[activeBand].rate > 0
+    ? rateCalloutHTML(e.bands[activeBand].rate, mult, margin, 1)
+    : guardrailOk ? `<div class="alert alert-success" style="margin-top:10px">Guardrail clear — margin at ${Math.round(margin*100)}%</div>`
+    : `<div class="alert alert-warn" style="margin-top:10px">Guardrail triggered — commission paused.</div>`;
+
+  document.getElementById('hgp-bands').innerHTML = bandTableHTML(breakdown, mult, 1, guardrailOk);
+}
+
+// ─── HYBRID REVENUE ───
+function buildHybridRev(guardrailOk, currentMargin) {
+  const e = EMP;
+  document.getElementById('calc-body').innerHTML = `
+    <div class="grid4 fade-in" style="margin-bottom:16px">
+      <div class="kpi"><div class="kpi-label">Base salary</div><div class="kpi-val">${fmt(e.base)}</div></div>
+      <div class="kpi"><div class="kpi-label">Commission</div><div class="kpi-val" id="hr-comm">$0</div></div>
+      <div class="kpi"><div class="kpi-label">Total comp</div><div class="kpi-val" id="hr-tc">${fmt(e.base)}</div></div>
+      <div class="kpi"><div class="kpi-label">Total package</div><div class="kpi-val" id="hr-pkg">${fmt(e.base*(1+PLAN.superRate))}</div><div class="kpi-sub">incl. super</div></div>
+    </div>
+    <div class="grid2 fade-in">
+      <div>
+        <div class="card">
+          <div class="card-title">Scenario inputs</div>
+          <div class="form-row"><label>Annual revenue ($)</label><input type="range" min="0" max="600000" step="5000" value="200000" id="hr-sl-rev" oninput="calcHR()"><span class="fval" id="hr-v-rev">$200,000</span></div>
+          <div class="form-row"><label>Annual GP ($)</label><input type="range" min="0" max="300000" step="2500" value="100000" id="hr-sl-gp" oninput="calcHR()"><span class="fval" id="hr-v-gp">$100,000</span></div>
+          <div class="form-row"><label>Margin %</label><input type="range" min="0" max="80" step="1" value="${Math.round(currentMargin*100)}" id="hr-sl-margin" oninput="calcHR()"><span class="fval" id="hr-v-margin">${Math.round(currentMargin*100)}%</span></div>
+          <div id="hr-rate-callout"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Commission breakdown</div>
+          <div class="super-row"><span class="label">Revenue commission (incremental)</span><span class="val" id="hr-rev-comm">$0</span></div>
+          <div class="super-row"><span class="label">Production share (${(e.productionPct*100).toFixed(0)}% of GP)</span><span class="val" id="hr-prod-comm">$0</span></div>
+          <div class="super-row"><span class="label" style="font-weight:600">Total commission</span><span class="val" id="hr-tot-comm">$0</span></div>
+          <p style="font-size:11px;color:var(--text3);margin-top:12px">Paid quarterly: ${Math.round(PLAN.quarterlyPayoutPct*100)}% each quarter · ${Math.round((1-PLAN.quarterlyPayoutPct)*100)}% held to year-end</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Revenue bands — incremental</div>
+        <table class="tbl">
+          <thead><tr><th>Band</th><th>Revenue range</th><th>Rate</th><th>Band earn</th><th>Cumulative</th></tr></thead>
+          <tbody id="hr-bands"></tbody>
+        </table>
+        <p style="font-size:11px;color:var(--text3);margin-top:10px">Each rate applies only to revenue earned within that bracket</p>
+      </div>
+    </div>
+    <div id="hr-super-wrap">${superSectionHTML(e.base, 'hrs')}</div>
+    ${monthlyHTML(e.base, 0, 'hrm')}
+    ${poolHTML()}`;
+  calcHR();
+}
+
+function calcHR() {
+  const e = EMP;
+  const rev = +document.getElementById('hr-sl-rev').value;
+  const gp = +document.getElementById('hr-sl-gp').value;
+  const margin = +document.getElementById('hr-sl-margin').value/100;
+  document.getElementById('hr-v-rev').textContent = fmt(rev);
+  document.getElementById('hr-v-gp').textContent = fmt(gp);
+  document.getElementById('hr-v-margin').textContent = Math.round(margin*100)+'%';
+
+  const mult = getMarginMult(margin);
+  const guardrailOk = margin >= PLAN.guardrailMargin;
+  const {total: rawRevComm, breakdown} = calcIncremental(rev, e.revBands);
+  const revComm = guardrailOk ? rawRevComm * mult : 0;
+  const prodComm = guardrailOk ? gp * e.productionPct : 0;
+  const totalComm = revComm + prodComm;
+  const totalComp = e.base + totalComm;
+
+  document.getElementById('hr-rev-comm').textContent = fmt(revComm);
+  document.getElementById('hr-prod-comm').textContent = fmt(prodComm);
+  document.getElementById('hr-tot-comm').textContent = fmt(totalComm);
+  document.getElementById('hr-comm').textContent = fmt(totalComm);
+  document.getElementById('hr-tc').textContent = fmt(totalComp);
+  document.getElementById('hr-pkg').textContent = fmt(totalComp*(1+PLAN.superRate));
+  updateSuper('hrs', totalComp);
+  updateMonthly('hrm', e.base, totalComm);
+
+  let activeBand = 0;
+  breakdown.forEach((b,i) => { if(b.gpInBand > 0) activeBand = i; });
+
+  document.getElementById('hr-rate-callout').innerHTML = guardrailOk && e.revBands[activeBand].rate > 0
+    ? rateCalloutHTML(e.revBands[activeBand].rate, mult, margin, 1)
+    : guardrailOk ? `<div class="alert alert-success" style="margin-top:10px">Guardrail clear — margin at ${Math.round(margin*100)}%</div>`
+    : `<div class="alert alert-warn" style="margin-top:10px">Guardrail triggered — commission paused.</div>`;
+
+  document.getElementById('hr-bands').innerHTML = bandTableHTML(breakdown, mult, 1, guardrailOk);
+}
+
+// ─── GM ───
+function buildGM(ltmGP, ltmNP, guardrailOk, currentMargin) {
+  const e = EMP;
+  document.getElementById('calc-body').innerHTML = `
+    <div class="grid4 fade-in" style="margin-bottom:16px">
+      <div class="kpi"><div class="kpi-label">Base salary</div><div class="kpi-val">${fmt(e.base)}</div></div>
+      <div class="kpi"><div class="kpi-label">CM incentive</div><div class="kpi-val" id="gm-cm-inc">$0</div></div>
+      <div class="kpi"><div class="kpi-label">NP incentive</div><div class="kpi-val" id="gm-np-inc">$0</div></div>
+      <div class="kpi"><div class="kpi-label">Total package</div><div class="kpi-val" id="gm-pkg">${fmt(e.base*(1+PLAN.superRate))}</div><div class="kpi-sub">incl. super</div></div>
+    </div>
+    <div class="grid2 fade-in">
+      <div>
+        <div class="card">
+          <div class="card-title">Scenario inputs</div>
+          <div class="form-row"><label>Annual contrib. margin ($)</label><input type="range" min="800000" max="1800000" step="10000" value="${Math.round(ltmGP*0.55/10000)*10000}" id="gm-sl-cm" oninput="calcGM()"><span class="fval" id="gm-v-cm">${fmt(Math.round(ltmGP*0.55/10000)*10000)}</span></div>
+          <div class="form-row"><label>Annual net profit ($)</label><input type="range" min="600000" max="1400000" step="10000" value="${Math.round(ltmNP/10000)*10000}" id="gm-sl-np" oninput="calcGM()"><span class="fval" id="gm-v-np">${fmt(Math.round(ltmNP/10000)*10000)}</span></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Payout schedule</div>
+          <div class="super-row"><span class="label">CM incentive (annual)</span><span class="val" id="gm-cm-ann">$0</span></div>
+          <div class="super-row"><span class="label">NP incentive (annual)</span><span class="val" id="gm-np-ann">$0</span></div>
+          <div class="super-row"><span class="label">Quarterly payout (${Math.round(PLAN.quarterlyPayoutPct*100)}% ÷ 4)</span><span class="val" id="gm-q-pay">$0</span></div>
+          <div class="super-row"><span class="label">Year-end holdback (${Math.round((1-PLAN.quarterlyPayoutPct)*100)}%)</span><span class="val" id="gm-holdback">$0</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Contribution margin bands</div>
+          <table class="tbl">
+            <thead><tr><th>Band</th><th>Threshold</th><th>Rate</th><th>Status</th></tr></thead>
+            <tbody id="gm-cm-bands"></tbody>
+          </table>
+          <p style="font-size:11px;color:var(--text3);margin-top:8px">Rate applies to CM above baseline of ${fmt(e.gm.cmBaseline)}</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Net profit bands</div>
+          <table class="tbl">
+            <thead><tr><th>Band</th><th>Threshold</th><th>Rate</th><th>Status</th></tr></thead>
+            <tbody id="gm-np-bands"></tbody>
+          </table>
+          <p style="font-size:11px;color:var(--text3);margin-top:8px">Incremental — rate applies to NP above each threshold</p>
+        </div>
+      </div>
+    </div>
+    <div id="gm-super-wrap">${superSectionHTML(e.base, 'gms')}</div>
+    ${monthlyHTML(e.base, 0, 'gmm')}`;
+  calcGM();
+}
+
+function calcGM() {
+  const e = EMP;
+  const cm = +document.getElementById('gm-sl-cm').value;
+  const np = +document.getElementById('gm-sl-np').value;
+  document.getElementById('gm-v-cm').textContent = fmt(cm);
+  document.getElementById('gm-v-np').textContent = fmt(np);
+
+  const cmInc = Math.max(0, cm - e.gm.cmBaseline) * e.gm.cmRate;
+  let npInc = 0;
+  const sorted = [...e.gm.npBands].sort((a,b)=>b.thresh-a.thresh);
+  for(const b of sorted) { if(np > b.thresh) { npInc = (np - b.thresh) * b.rate; break; } }
+
+  const total = cmInc + npInc;
+  const totalComp = e.base + total;
+
+  document.getElementById('gm-cm-inc').textContent = fmt(cmInc);
+  document.getElementById('gm-np-inc').textContent = fmt(npInc);
+  document.getElementById('gm-pkg').textContent = fmt(totalComp*(1+PLAN.superRate));
+  document.getElementById('gm-cm-ann').textContent = fmt(cmInc);
+  document.getElementById('gm-np-ann').textContent = fmt(npInc);
+  document.getElementById('gm-q-pay').textContent = fmt(total * PLAN.quarterlyPayoutPct / 4);
+  document.getElementById('gm-holdback').textContent = fmt(total * (1-PLAN.quarterlyPayoutPct));
+  updateSuper('gms', totalComp);
+  updateMonthly('gmm', e.base, total);
+
+  // CM bands table
+  const cmBands = [
+    {band:1,thresh:1000000,rate:0},{band:2,thresh:1100000,rate:0.02},
+    {band:3,thresh:1200000,rate:0.03},{band:4,thresh:1300000,rate:0.04},{band:5,thresh:1400000,rate:0.05}
+  ];
+  document.getElementById('gm-cm-bands').innerHTML = cmBands.map(b=>`
+    <tr class="${cm>=b.thresh?'active-band':''}">
+      <td>${b.band}</td><td style="font-family:var(--mono)">${fmt(b.thresh)}</td><td>${(b.rate*100).toFixed(0)}%</td>
+      <td>${cm>=b.thresh?'<span style="color:var(--success);font-weight:500">Active</span>':'—'}</td>
+    </tr>`).join('');
+
+  document.getElementById('gm-np-bands').innerHTML = e.gm.npBands.map((b,i)=>`
+    <tr class="${np>=b.thresh?'active-band':''}">
+      <td>${i+1}</td><td style="font-family:var(--mono)">${fmt(b.thresh)}</td><td>${(b.rate*100).toFixed(0)}%</td>
+      <td>${np>=b.thresh?'<span style="color:var(--success);font-weight:500">Active</span>':'—'}</td>
+    </tr>`).join('');
+}
+
+init();
+</script>
+</body>
+</html>

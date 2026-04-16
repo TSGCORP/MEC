@@ -1,0 +1,165 @@
+{
+  "company": {
+    "name": "MEC Group",
+    "tagline": "Compensation Portal — April 2026",
+    "color": "#1a3a5c",
+    "initials": "MEC",
+    "effectiveDate": "April 2026",
+    "payoutTiming": "Following month"
+  },
+  "plan": {
+    "guardrailMargin": 0.35,
+    "breakEvenGPMonthly": 110000,
+    "superRate": 0.12,
+    "poolPct": 0.01,
+    "quarterlyPayoutPct": 0.75,
+    "marginMultipliers": [
+      { "minMargin": 0.65, "multiplier": 1.75 },
+      { "minMargin": 0.45, "multiplier": 1.20 },
+      { "minMargin": 0.40, "multiplier": 1.10 },
+      { "minMargin": 0.35, "multiplier": 1.00 },
+      { "minMargin": 0.00, "multiplier": 0.00 }
+    ]
+  },
+  "pl": {
+    "quarters": ["Jan–Mar 2026", "Oct–Dec 2025", "Jul–Sep 2025", "Apr–Jun 2025"],
+    "revenue":    [941441, 1168425, 913414, 736680],
+    "cogs":       [412141, 707559,  332610, 276345],
+    "contribExp": [238687, 241306,  229616, 208953],
+    "opEx":       [45735,  33456,   57215,  17781]
+  },
+  "employees": [
+    {
+      "id": "hayley",
+      "name": "Hayley Wilson",
+      "role": "GM",
+      "type": "gm",
+      "base": 103800,
+      "gm": {
+        "cmBaseline": 1093000,
+        "cmRate": 0.02,
+        "npBands": [
+          { "thresh": 850000,  "rate": 0.05 },
+          { "thresh": 900000,  "rate": 0.07 },
+          { "thresh": 950000,  "rate": 0.08 },
+          { "thresh": 1000000, "rate": 0.10 },
+          { "thresh": 1050000, "rate": 0.10 }
+        ]
+      }
+    },
+    {
+      "id": "dane",
+      "name": "Dane McKenzie",
+      "role": "Senior Sales",
+      "type": "gp_bands",
+      "base": 88250,
+      "bands": [
+        { "min": 0,      "rate": 0.000 },
+        { "min": 200000, "rate": 0.030 },
+        { "min": 300000, "rate": 0.050 },
+        { "min": 350000, "rate": 0.080 },
+        { "min": 400000, "rate": 0.120 },
+        { "min": 450000, "rate": 0.143 },
+        { "min": 500000, "rate": 0.172 },
+        { "min": 550000, "rate": 0.201 }
+      ],
+      "kpiEligible": true
+    },
+    {
+      "id": "daniel",
+      "name": "Daniel Steer",
+      "role": "Sales Rep",
+      "type": "gp_bands",
+      "base": 74000,
+      "bands": [
+        { "min": 0,      "rate": 0.000 },
+        { "min": 200000, "rate": 0.030 },
+        { "min": 300000, "rate": 0.050 },
+        { "min": 350000, "rate": 0.080 },
+        { "min": 400000, "rate": 0.120 },
+        { "min": 450000, "rate": 0.143 },
+        { "min": 500000, "rate": 0.172 },
+        { "min": 550000, "rate": 0.201 }
+      ],
+      "kpiEligible": true
+    },
+    {
+      "id": "nic",
+      "name": "Nic Symons",
+      "role": "Sales Rep",
+      "type": "gp_bands",
+      "base": 73000,
+      "bands": [
+        { "min": 0,      "rate": 0.000 },
+        { "min": 200000, "rate": 0.030 },
+        { "min": 300000, "rate": 0.050 },
+        { "min": 350000, "rate": 0.080 },
+        { "min": 400000, "rate": 0.120 },
+        { "min": 450000, "rate": 0.143 },
+        { "min": 500000, "rate": 0.172 },
+        { "min": 550000, "rate": 0.201 }
+      ],
+      "kpiEligible": true
+    },
+    {
+      "id": "evie",
+      "name": "Evie Johnston",
+      "role": "Hybrid",
+      "type": "hybrid_gp",
+      "base": 80000,
+      "bands": [
+        { "min": 0,     "rate": 0.00 },
+        { "min": 50000, "rate": 0.03 },
+        { "min": 75000, "rate": 0.05 },
+        { "min": 87500, "rate": 0.08 },
+        { "min": 100000,"rate": 0.12 }
+      ],
+      "productionPct": 0.01,
+      "kpiEligible": true
+    },
+    {
+      "id": "evie-producer",
+      "name": "Evie Producer",
+      "role": "Hybrid",
+      "type": "hybrid_gp",
+      "base": 80000,
+      "placeholder": true,
+      "bands": [
+        { "min": 0,     "rate": 0.00 },
+        { "min": 50000, "rate": 0.03 },
+        { "min": 75000, "rate": 0.05 },
+        { "min": 87500, "rate": 0.08 },
+        { "min": 100000,"rate": 0.12 }
+      ],
+      "productionPct": 0.01,
+      "kpiEligible": true
+    },
+    {
+      "id": "tom",
+      "name": "Tom Bunnett",
+      "role": "Hybrid",
+      "type": "hybrid_rev",
+      "base": 91350,
+      "revBands": [
+        { "min": 0,      "rate": 0.00 },
+        { "min": 100000, "rate": 0.02 },
+        { "min": 130000, "rate": 0.03 },
+        { "min": 160000, "rate": 0.04 },
+        { "min": 190000, "rate": 0.05 },
+        { "min": 220000, "rate": 0.06 },
+        { "min": 250000, "rate": 0.07 },
+        { "min": 280000, "rate": 0.08 }
+      ],
+      "productionPct": 0.01,
+      "kpiEligible": true
+    },
+    {
+      "id": "michael",
+      "name": "Michael Kourkov",
+      "role": "Support",
+      "type": "base_only",
+      "base": 70000,
+      "kpiEligible": false
+    }
+  ]
+}
