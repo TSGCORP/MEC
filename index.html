@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEC Group — Compensation Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#1a3a5c;
+  --accent:#1a3a5c;
+  --highlight:#e8533a;
+  --bg:#f7f6f3;
+  --bg2:#eeecea;
+  --card:#ffffff;
+  --text:#1a1a2e;
+  --text2:#666460;
+  --text3:#9b9890;
+  --border:rgba(26,26,46,0.09);
+  --border2:rgba(26,26,46,0.16);
+  --success:#1a7a4a;
+  --success-bg:#e8f5ee;
+  --danger:#991b1b;
+  --danger-bg:#fee2e2;
+  --radius:10px;
+  --radius-lg:16px;
+  --font:'DM Sans',sans-serif;
+  --mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+
+/* NAV */
+.topnav{background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:56px;flex-shrink:0}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-mark{width:30px;height:30px;border-radius:7px;background:var(--highlight);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.nav-title{font-size:15px;font-weight:500}
+.nav-sub{font-size:11px;color:rgba(255,255,255,0.5);margin-top:1px}
+.nav-right{font-size:12px;color:rgba(255,255,255,0.5)}
+
+/* MAIN */
+.main{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.container{width:100%;max-width:520px}
+
+/* HERO */
+.hero{text-align:center;margin-bottom:36px}
+.hero-mark{width:64px;height:64px;border-radius:16px;background:var(--brand);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;margin:0 auto 20px;letter-spacing:-.5px}
+.hero h1{font-size:24px;font-weight:600;letter-spacing:-.5px;color:var(--text);margin-bottom:8px}
+.hero p{font-size:14px;color:var(--text2);line-height:1.6}
+
+/* CARD */
+.card{background:var(--card);border-radius:var(--radius-lg);border:1px solid var(--border);padding:28px 32px;margin-bottom:16px}
+.card-title{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:20px}
+
+/* PIN SECTION */
+.pin-section{text-align:center}
+.pin-label{font-size:13px;color:var(--text2);margin-bottom:16px}
+.pin-inputs{display:flex;gap:10px;justify-content:center;margin-bottom:20px}
+.pin-input{width:52px;height:60px;border:1.5px solid var(--border2);border-radius:var(--radius);font-size:24px;font-weight:600;text-align:center;color:var(--text);background:var(--bg);font-family:var(--mono);outline:none;transition:border .15s;-webkit-text-security:disc;caret-color:transparent}
+.pin-input:focus{border-color:var(--accent);background:var(--card)}
+.pin-input.filled{border-color:var(--accent);background:var(--card)}
+.pin-input.error{border-color:var(--danger);animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.btn{width:100%;padding:12px;border-radius:var(--radius);border:none;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;letter-spacing:-.1px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#122d47}
+.btn-primary:active{transform:scale(0.98)}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed}
+
+.error-msg{font-size:12px;color:var(--danger);margin-bottom:14px;min-height:18px}
+
+/* DASHBOARD LINK (shown after correct PIN) */
+.dashboard-link{display:none;text-align:center}
+.dashboard-link.visible{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.success-icon{width:48px;height:48px;border-radius:50%;background:var(--success-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.success-icon svg{width:22px;height:22px;color:var(--success)}
+.dashboard-link h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.dashboard-link p{font-size:13px;color:var(--text2);margin-bottom:20px}
+.link-btn{display:block;background:var(--accent);color:#fff;text-decoration:none;padding:13px 20px;border-radius:var(--radius);font-size:14px;font-weight:600;text-align:center;transition:all .15s;letter-spacing:-.1px}
+.link-btn:hover{background:#122d47}
+.link-note{font-size:11px;color:var(--text3);margin-top:12px}
+.reset-link{font-size:12px;color:var(--text3);cursor:pointer;margin-top:16px;display:inline-block;text-decoration:underline;text-underline-offset:2px}
+.reset-link:hover{color:var(--text2)}
+
+/* EMPLOYEE SECTION */
+.emp-section{margin-top:8px}
+.emp-section-title{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:12px;text-align:center}
+.emp-note{font-size:12px;color:var(--text3);text-align:center;line-height:1.6;padding:16px;background:var(--bg2);border-radius:var(--radius);border:1px solid var(--border)}
+.emp-note strong{color:var(--text);font-weight:600}
+
+/* FOOTER */
+footer{padding:20px 28px;text-align:center;font-size:11px;color:var(--text3);border-top:1px solid var(--border);flex-shrink:0}
+footer a{color:var(--text3);text-decoration:none}
+footer a:hover{color:var(--text2)}
+
+@media(max-width:480px){
+  .pin-input{width:44px;height:52px;font-size:20px}
+  .card{padding:22px 20px}
+  .main{padding:24px 16px}
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="nav-logo">
+    <div class="nav-mark">MEC</div>
+    <div>
+      <div class="nav-title">MEC Group</div>
+      <div class="nav-sub">Compensation Portal</div>
+    </div>
+  </div>
+  <div class="nav-right">April 2026</div>
+</nav>
+
+<div class="main">
+  <div class="container">
+
+    <div class="hero">
+      <div class="hero-mark">MEC</div>
+      <h1>Welcome to the MEC compensation portal</h1>
+      <p>Your personalised compensation calculator and company overview, built by TSG Executive Search.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Admin access</div>
+
+      <div class="pin-section" id="pin-section">
+        <p class="pin-label">Enter your 4-digit PIN to access the company dashboard</p>
+        <div class="pin-inputs">
+          <input class="pin-input" type="password" maxlength="1" id="p1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+          <input class="pin-input" type="password" maxlength="1" id="p2" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+          <input class="pin-input" type="password" maxlength="1" id="p3" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+          <input class="pin-input" type="password" maxlength="1" id="p4" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+        </div>
+        <div class="error-msg" id="pin-error"></div>
+        <button class="btn btn-primary" onclick="checkPIN()" id="pin-btn" disabled>Unlock dashboard</button>
+      </div>
+
+      <div class="dashboard-link" id="dashboard-link">
+        <div class="success-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3>Access granted</h3>
+        <p>You can now view the full company dashboard including P&L, incentive summary, and compensation overview.</p>
+        <a href="mec-dashboard.html" class="link-btn">Open company dashboard →</a>
+        <div class="link-note">Opens in the same tab — use your browser back button to return here</div>
+        <div><span class="reset-link" onclick="resetPIN()">Lock and re-enter PIN</span></div>
+      </div>
+    </div>
+
+    <div class="card emp-section">
+      <div class="card-title">Employee calculators</div>
+      <div class="emp-note">
+        <strong>For employees:</strong> Your personal compensation calculator link has been sent to you directly by your manager. Each calculator is unique to your role and cannot be used to view anyone else's details.
+        <br><br>
+        If you haven't received your link yet, please contact <strong>your manager</strong> or reach out to TSG Executive Search.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  Built by <a href="https://tsg-corp.com" target="_blank">TSG Executive Search</a> &nbsp;·&nbsp; Compensation Portal &nbsp;·&nbsp; April 2026
+</footer>
+
+<script>
+const CORRECT_PIN = '2244';
+const inputs = [
+  document.getElementById('p1'),
+  document.getElementById('p2'),
+  document.getElementById('p3'),
+  document.getElementById('p4')
+];
+const btn = document.getElementById('pin-btn');
+const errorEl = document.getElementById('pin-error');
+
+inputs.forEach((inp, i) => {
+  inp.addEventListener('input', e => {
+    const val = e.target.value.replace(/[^0-9]/g,'');
+    e.target.value = val;
+    if(val) {
+      inp.classList.add('filled');
+      if(i < 3) inputs[i+1].focus();
+    } else {
+      inp.classList.remove('filled');
+    }
+    updateBtn();
+    clearError();
+  });
+
+  inp.addEventListener('keydown', e => {
+    if(e.key === 'Backspace' && !inp.value && i > 0) {
+      inputs[i-1].focus();
+      inputs[i-1].value = '';
+      inputs[i-1].classList.remove('filled');
+      updateBtn();
+    }
+    if(e.key === 'Enter') checkPIN();
+  });
+
+  inp.addEventListener('paste', e => {
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g,'');
+    if(text.length >= 4) {
+      inputs.forEach((inp2, j) => {
+        inp2.value = text[j] || '';
+        inp2.classList.toggle('filled', !!text[j]);
+      });
+      inputs[3].focus();
+      updateBtn();
+    }
+  });
+});
+
+function updateBtn() {
+  const full = inputs.every(i => i.value !== '');
+  btn.disabled = !full;
+}
+
+function clearError() {
+  errorEl.textContent = '';
+  inputs.forEach(i => i.classList.remove('error'));
+}
+
+function checkPIN() {
+  const entered = inputs.map(i => i.value).join('');
+  if(entered === CORRECT_PIN) {
+    document.getElementById('pin-section').style.display = 'none';
+    document.getElementById('dashboard-link').classList.add('visible');
+  } else {
+    errorEl.textContent = 'Incorrect PIN — please try again';
+    inputs.forEach(i => { i.classList.add('error'); i.classList.remove('filled'); });
+    setTimeout(() => {
+      inputs.forEach(i => i.classList.remove('error'));
+      inputs.forEach(i => i.value = '');
+      inputs[0].focus();
+      updateBtn();
+    }, 600);
+  }
+}
+
+function resetPIN() {
+  document.getElementById('dashboard-link').classList.remove('visible');
+  document.getElementById('pin-section').style.display = 'block';
+  inputs.forEach(i => { i.value = ''; i.classList.remove('filled','error'); });
+  updateBtn();
+  clearError();
+  inputs[0].focus();
+}
+
+inputs[0].focus();
+</script>
+</body>
+</html>
